@@ -93,6 +93,7 @@ packages=(
 	pulsemixer
 	qt6-tools
 	ripgrep
+	rucola
 	unzip
 	whipper
 	wireguard-tools
@@ -103,6 +104,7 @@ packages=(
 	zathura-pdf-poppler
 	zip
 	## Office
+	hunspell-en_us
 	libreoffice-still
 	texlive-basic
 	texlive-bin
@@ -131,23 +133,23 @@ packages=(
 	cargo-deny
 	cargo-edit
 	cargo-nextest
-	docker
-	docker-buildx
-	docker-compose
 	dotnet-sdk
 	gitleaks
 	gitui
 	go
 	hyperfine
+	kubectl
 	mariadb
+	minikube
 	npm
 	nuget
 	pnpm
+	podman
 	rustup
 	tree-sitter-cli
 	watchexec
 	yarn
-	# GrapheneOS (mobile)
+	# GrapheneOS / Android support
 	android-tools
 	android-udev
 )
@@ -265,11 +267,12 @@ echo "setting up dev tools ..."
 ## Rust
 rustup default stable
 cargo install sqlx-cli
-## Docker
-sudo systemctl enable docker
-sudo usermod -a -G docker robin
 # Wireshark permissions
 sudo usermod -a -G wireshark robin
+# minikube
+minikube config set rootless true
+minikube config set driver podman
+minikube config set container-runtime cri-o
 echo "done"
 
 echo "[DONE] - configuring environment"
