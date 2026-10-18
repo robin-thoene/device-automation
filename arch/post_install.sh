@@ -179,7 +179,8 @@ sudo systemctl enable apparmor
 read -p "add apparmor kernel params: https://wiki.archlinux.org/title/AppArmor#Installation"
 sudo vim /boot/loader/entries/arch.conf
 sudo bootctl update
-echo "generated updated boot conf"
+sudo aa-complain /etc/apparmor.d/*
+sudo aa-enforce /etc/apparmor.d/usr.*
 echo "done"
 
 echo "[DONE] - configuring security"
@@ -193,12 +194,6 @@ echo "[START] - configuring package managers ..."
 echo "setting up reflector ..."
 echo "--country Germany,France" | sudo tee -a /etc/xdg/reflector/reflector.conf
 sudo systemctl enable reflector.timer
-echo "done"
-
-echo "installing AUR helper ..."
-git clone https://aur.archlinux.org/yay.git
-cd yay && makepkg -si
-cd ..
 echo "done"
 
 echo "[DONE] - configuring package managers"
@@ -230,12 +225,22 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 echo "done"
 
 # oh my zsh installation
-export ZDOTDIR=~/.config/zsh
+ZDOTDIR=~/.config/zsh
+EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM=5574b96e94dbcb769f0d1592fa83aeb6ca2caf41c6ae5d76fcc7f04c524b4f55
 echo "installing oh-my-zsh ..."
-if [ -d $ZDOTDIR/oh-my-zsh ]; then
+if [ -d "$ZDOTDIR/oh-my-zsh" ]; then
 	echo "Oh My Zsh is already installed, skipping installation steps."
 else
-	sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+	curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
+		>oh_my_zsh_install.sh
+	OH_MY_ZSH_INSTALL_CHECKSUM=$(sha256sum ./oh_my_zsh_install.sh | awk '{print $1}')
+	if [[ "$OH_MY_ZSH_INSTALL_CHECKSUM" == "$EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM" ]]; then
+		./oh_my_zsh_install.sh "" --unattended --keep-zshrc
+	else
+		echo "Checksum for Oh My Zsh does not match, aborting"
+		exit 1
+	fi
+	rm ./oh_my_zsh_install.sh
 fi
 echo "done"
 echo "installing fzf-tab plugin for oh-my-zsh ..."
