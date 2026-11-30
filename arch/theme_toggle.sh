@@ -14,6 +14,9 @@ hyprland_conf_dir=~/.config/hypr
 hyprland_light_colors=$hyprland_conf_dir/themes/latte.conf
 hyprland_dark_colors=$hyprland_conf_dir/themes/mocha.conf
 hyprland_colors_conf=$hyprland_conf_dir/themes/colors.conf
+hyprland_light_colors_lua=$hyprland_conf_dir/themes/latte.lua
+hyprland_dark_colors_lua=$hyprland_conf_dir/themes/mocha.lua
+hyprland_colors_conf_lua=$hyprland_conf_dir/themes/colors.lua
 
 # waybar
 waybar_conf_dir=~/.config/waybar
@@ -42,6 +45,7 @@ yazi_colors_conf=$yazi_conf_dir/theme.toml
 if [[ "$current" == "'prefer-dark'" ]]; then
 	ln -sf $alacritty_light_colors $alacritty_colors_conf
 	ln -sf $hyprland_light_colors $hyprland_colors_conf
+	ln -sf $hyprland_light_colors_lua $hyprland_colors_conf_lua
 	ln -sf $waybar_light_colors $waybar_colors_conf
 	ln -sf $fuzzel_light_colors $fuzzel_colors_conf
 	ln -sf $mako_light_colors $mako_colors_conf
@@ -51,6 +55,7 @@ if [[ "$current" == "'prefer-dark'" ]]; then
 else
 	ln -sf $alacritty_dark_colors $alacritty_colors_conf
 	ln -sf $hyprland_dark_colors $hyprland_colors_conf
+	ln -sf $hyprland_dark_colors_lua $hyprland_colors_conf_lua
 	ln -sf $waybar_dark_colors $waybar_colors_conf
 	ln -sf $fuzzel_dark_colors $fuzzel_colors_conf
 	ln -sf $mako_dark_colors $mako_colors_conf
