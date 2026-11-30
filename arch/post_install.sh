@@ -117,7 +117,6 @@ packages=(
 	texlive-latexrecommended
 	texlive-pictures
 	## Communication
-	discord
 	signal-desktop
 	teamspeak3
 	thunderbird
