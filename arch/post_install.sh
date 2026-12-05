@@ -83,6 +83,7 @@ packages=(
 	jq
 	ldns
 	lego
+	libfido2
 	macchina
 	nmap
 	nsxiv
