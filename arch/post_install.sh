@@ -225,12 +225,13 @@ echo "done"
 
 # oh my zsh installation
 ZDOTDIR=~/.config/zsh
-EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM=5574b96e94dbcb769f0d1592fa83aeb6ca2caf41c6ae5d76fcc7f04c524b4f55
+OH_MY_ZSH_COMMIT=f5d571c66d43c47e4e3b47df2fcd0b07c20f0c5a
+EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM=3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef
 echo "installing oh-my-zsh ..."
 if [ -d "$ZDOTDIR/oh-my-zsh" ]; then
 	echo "Oh My Zsh is already installed, skipping installation steps."
 else
-	curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
+	curl -fsSL "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/$OH_MY_ZSH_COMMIT/tools/install.sh" \
 		>oh_my_zsh_install.sh
 	OH_MY_ZSH_INSTALL_CHECKSUM=$(sha256sum ./oh_my_zsh_install.sh | awk '{print $1}')
 	if [[ "$OH_MY_ZSH_INSTALL_CHECKSUM" == "$EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM" ]]; then
