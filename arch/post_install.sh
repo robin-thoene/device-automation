@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -eu -o pipefail
+
 sudo passwd -l root
 echo "disabled 'root' login"
 
@@ -153,7 +155,7 @@ packages=(
 	android-tools
 	android-udev
 )
-sudo pacman -S ${packages[@]} --noconfirm --needed
+sudo pacman -S "${packages[@]}" --noconfirm --needed
 echo "[DONE] - finished installing packages"
 
 ############
@@ -225,42 +227,44 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 echo "done"
 
 # oh my zsh installation
-ZDOTDIR=~/.config/zsh
-OH_MY_ZSH_COMMIT=f5d571c66d43c47e4e3b47df2fcd0b07c20f0c5a
-EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM=3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef
+zsh_config_dir=~/.config/zsh
+oh_my_zsh_commit=f5d571c66d43c47e4e3b47df2fcd0b07c20f0c5a
+oh_my_zsh_expected_checksum=3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef
 echo "installing oh-my-zsh ..."
-if [ -d "$ZDOTDIR/oh-my-zsh" ]; then
+if [ -d "$zsh_config_dir/oh-my-zsh" ]; then
 	echo "Oh My Zsh is already installed, skipping installation steps."
 else
-	curl -fsSL "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/$OH_MY_ZSH_COMMIT/tools/install.sh" \
+	curl -fsSL "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/"$oh_my_zsh_commit"/tools/install.sh" \
 		>oh_my_zsh_install.sh
-	OH_MY_ZSH_INSTALL_CHECKSUM=$(sha256sum ./oh_my_zsh_install.sh | awk '{print $1}')
-	if [[ "$OH_MY_ZSH_INSTALL_CHECKSUM" == "$EXPECTED_OH_MY_ZSH_INSTALL_CHECKSUM" ]]; then
-		./oh_my_zsh_install.sh "" --unattended --keep-zshrc
+	oh_my_zsh_install_script_path="$PWD"/oh_my_zsh_install.sh
+	oh_my_zsh_downloaded_checksum=$(sha256sum "$oh_my_zsh_install_script_path" | awk '{print $1}')
+	if [[ "$oh_my_zsh_downloaded_checksum" == "$oh_my_zsh_expected_checksum" ]]; then
+		chmod +x "$oh_my_zsh_install_script_path"
+		"$oh_my_zsh_install_script_path" "" --unattended --keep-zshrc
 	else
 		echo "Checksum for Oh My Zsh does not match, aborting"
 		exit 1
 	fi
-	rm ./oh_my_zsh_install.sh
+	trap 'rm -f $oh_my_zsh_install_script_path' EXIT
 fi
 echo "done"
 echo "installing fzf-tab plugin for oh-my-zsh ..."
-git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fzf-tab
+git clone https://github.com/Aloxaf/fzf-tab "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}"/plugins/fzf-tab
 echo "done"
 
 # Clone the automation repository, containing helper shell scripts
 echo "cloning device-automation repositories ..."
 git_user_name=robin-thoene
-git_user_dir=~/dev/$git_user_name
+git_user_dir=~/dev/"$git_user_name"
 git_automation_repo_name=device-automation
-automation_repo_git_url=https://github.com/$git_user_name/$git_automation_repo_name.git
-mkdir -p $git_user_dir
-cd $git_user_dir && git clone $automation_repo_git_url
+automation_repo_git_url=https://github.com/"$git_user_name"/"$git_automation_repo_name".git
+mkdir -p "$git_user_dir"
+cd "$git_user_dir" && git clone "$automation_repo_git_url"
 echo "done"
 
 # ensure all themes are set initially
 echo "setting up application themes ..."
-$git_user_dir/$git_automation_repo_name/arch/theme_toggle.sh
+"$git_user_dir"/"$git_automation_repo_name"/arch/theme_toggle.sh
 echo "done"
 
 # Setup applications directory.
