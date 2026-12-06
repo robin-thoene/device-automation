@@ -55,11 +55,10 @@ This script is meant to be run after you finalized the manual Arch install, but 
 ### 3. User installation
 
 1. setup wifi connection with **iwctl** as described [here](https://wiki.archlinux.org/title/Iwd#Connect_to_a_network)
-2. get the [post install script](./post_install.sh)
-3. execute the script
-4. restore the personal [dotfiles](https://github.com/robin-thoene/dotfiles)
-5. execute `~/dev/robin-thoene/device-automation/arch/theme_toggle.sh`
-6. reboot
+2. restore the personal [dotfiles](https://github.com/robin-thoene/dotfiles)
+3. get the [post install script](./post_install.sh)
+4. execute the script
+5. reboot
 
 ### 4. Secure boot
 
@@ -67,12 +66,3 @@ Enable secure boot using [sbctl](https://wiki.archlinux.org/title/Unified_Extens
 
 Note: It might be necessary when using the `sbctl verify` command to set `ESP_PATH=/boot/EFI`.
 Furthermore the framwork laptop specific files might need to be signed.
-
-### 5. Logseq
-
-Logseq is the only app needed that is not available with pacman. Therefore:
-
-1. download the appimage [here](https://github.com/logseq/logseq)
-2. verify the shasum
-3. make it executable
-4. move it to `~/Applications/Logseq-linux.AppImage`
